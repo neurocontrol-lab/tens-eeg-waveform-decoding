@@ -1,7 +1,8 @@
 # RC-010. Task 3 response stability and temporal generalization
 
-**Status: Planned.** Created 25 November 2026; updated 27 November 2026. Reference: E024.
-No response-trend testing, decoder fitting or numerical results have been produced for this experiment.
+**Status: In progress.** Created 25 November 2026; updated 4 December 2026. Reference: E024.
+Step 1 (chronology and class support) is complete. [Audit methods/results](RC010_STEP1_CHRONOLOGY_AUDIT.md) · [Audit report](Reports/RC-010/index.html).
+Steps 2–3 are also complete: [measurement and model specification](RC010_RESPONSE_MEASUREMENTS_AND_ANALYSIS.md), [response findings](RC010_RESPONSE_TRENDS.md), [interactive response report](Reports/RC-010-responses/index.html). Temporal decoding remains pending.
 
 ## Planned sequence at a glance
 
@@ -15,8 +16,10 @@ No response-trend testing, decoder fitting or numerical results have been produc
 | 6. Perceptual companion | Examine existing sensation ratings; add regional hand maps after their separate extraction audit. | Whether reported perception changes alongside EEG. |
 | 7. Interpretation | Summarize participant-level uncertainty and distinguish response change, temporal generalization loss, recalibration benefit and drift. | A report with supported conclusions and unresolved explanations. |
 
-The first practical milestone is steps 1-3. The decoding stage proceeds only where independent early/late
-calibration and evaluation sets have adequate class support. This plan is shared for review, not as a results report.
+Step 1 verified 1,500 reviewed trial matches in 50 blocks; 1,469 trials pass existing EEG QC and timing checks. Median consecutive-marker separation within recordings is 13.517 s. All 50 blocks have ten trials per amplitude tier, but the four ordered calibration/evaluation phases support only 4/50 blocks at a minimal two-training/one-test-per-tier quota. See the audit for the separate half-count screen and complete participant-level counts.
+
+Steps 1–3 form the completed initial milestone. The decoding stage proceeds only where independent early/late
+calibration and evaluation sets have adequate class support. This document defines the analysis sequence; completed metadata checks are reported separately in the step 1 audit.
 
 ## Research question
 
@@ -60,7 +63,7 @@ successful image segmentation and is not a rerun of the earlier charge-predictio
 No analysis assumes that every EEG component decreases monotonically. Signed voltage and response magnitude
 must be distinguished: attenuation of a negative component can appear as a numerical increase toward zero.
 
-## Stage 0: audit chronology and class support
+## Stage 0: audit chronology and class support (step 1 complete)
 
 1. Build a manifest retaining participant, recording/segment, waveform, amplitude tier, nominal charge,
    trial ID, event timestamp, block, position within the block and repetitions of the same waveform-amplitude condition.
@@ -79,7 +82,7 @@ must be distinguished: attenuation of a negative component can appear as a numer
 Analyze chronological response variation within participants, controlling waveform and amplitude condition.
 Begin with a fixed low-dimensional sensor-space representation, such as the existing contralateral ROI
 (C4, CP2, CP4, CP6, P2, P4), and the same fixed 50-ms voltage bins used in prior Task 3 analyses.
-Candidate matched periods are post 50-500 ms and pre -500 to -50 ms. Confirm compatible preprocessing,
+Matched periods are post 50-500 ms and pre -500 to -50 ms. The fixed measurement uses uncorrected bin means, with separate baseline means as regression covariates (post baseline -250 to -50 ms; pre baseline -750 to -550 ms). Fixed subtraction is a sensitivity analysis. Confirm compatible preprocessing,
 reference, baseline and event support before reusing any cache.
 
 Prespecify a small set of signed window-amplitude and response-magnitude summaries, supported by the
@@ -203,7 +206,7 @@ Genuine adaptation is itself a possible biological finding, not automatically an
 
 After the chronology/support audit, freeze the splits, primary summaries and inferential family before
 outcome testing. If decoder support is inadequate, complete the descriptive response analysis and clearly
-mark decoding as unsupported or inconclusive. This document specifies future work; no numerical analysis has started.
+mark decoding as unsupported or inconclusive. Steps 1–3 are complete; temporal decoding and model-weight comparisons remain pending.
 
 ## Sources and related work
 
@@ -220,5 +223,4 @@ mark decoding as unsupported or inconclusive. This document specifies future wor
 - [RC-009: regional hand-map proposal](RC009_REGIONAL_PERCEPT_PROPOSAL.md) supplies an optional later perceptual
   companion analysis. Neither experiment assumes marked-area measurements are exact physical skin areas.
 
-RC-010 / E024 is reserved in the registry. The implementation directory is reserved only; no empty
-executable package or result is created by this plan.
+RC-010 / E024 is registered as in progress. [Implementation and run guide](../experiments/response_characterization/e024_temporal_response_stability/README.md). Chronology, measurement extraction and response-trend analysis are implemented. Temporal decoders have not been fitted.
