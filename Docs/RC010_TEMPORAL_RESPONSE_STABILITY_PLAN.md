@@ -1,8 +1,18 @@
 # RC-010. Task 3 response stability and temporal generalization
 
-**Status: In progress.** Created 25 November 2026; updated 4 December 2026. Reference: E024.
+**Status: In progress.** Created 25 November 2026; updated 11 December 2026. Reference: E024.
 Step 1 (chronology and class support) is complete. [Audit methods/results](RC010_STEP1_CHRONOLOGY_AUDIT.md) · [Audit report](Reports/RC-010/index.html).
-Steps 2–3 are also complete: [measurement and model specification](RC010_RESPONSE_MEASUREMENTS_AND_ANALYSIS.md), [response findings](RC010_RESPONSE_TRENDS.md), [interactive response report](Reports/RC-010-responses/index.html). Temporal decoding remains pending.
+Steps 2–3 are also complete: [measurement and model specification](RC010_RESPONSE_MEASUREMENTS_AND_ANALYSIS.md), [response findings](RC010_RESPONSE_TRENDS.md), [interactive response report](Reports/RC-010-responses/index.html).
+Step 4 feasibility decoding is complete for the seven supported blocks: [fixed decoder specification](RC010_TEMPORAL_DECODING_SPECIFICATION.md), [decoder results](RC010_TEMPORAL_DECODING_RESULTS.md), [interactive decoder report](Reports/RC-010-decoding/index.html). Weight comparisons remain pending.
+
+The symmetric temporal-decoder feasibility check is complete: [counts and methods](RC010_TEMPORAL_DECODER_FEASIBILITY.md), [interactive support report](Reports/RC-010-feasibility/index.html).
+The fixed 1–8 / 9–15 / 16–23 / 24–30 allocation supports 7/50 blocks across five participants
+at two training and one test trial per amplitude in each period. One block supports two test trials
+per amplitude. All 43 failures already fail before EEG QC because of their amplitude sequence.
+The decoder uses the common minimum of two training and one test observation per amplitude
+for all seven blocks, over 100 frozen balanced selections (seed 20261211). These selections
+describe trial-choice sensitivity, not independent replications or inferential confidence intervals.
+The earlier four-phase allocation remains preserved in the historical chronology audit.
 
 ## Planned sequence at a glance
 
@@ -17,6 +27,9 @@ Steps 2–3 are also complete: [measurement and model specification](RC010_RESPO
 | 7. Interpretation | Summarize participant-level uncertainty and distinguish response change, temporal generalization loss, recalibration benefit and drift. | A report with supported conclusions and unresolved explanations. |
 
 Step 1 verified 1,500 reviewed trial matches in 50 blocks; 1,469 trials pass existing EEG QC and timing checks. Median consecutive-marker separation within recordings is 13.517 s. All 50 blocks have ten trials per amplitude tier, but the four ordered calibration/evaluation phases support only 4/50 blocks at a minimal two-training/one-test-per-tier quota. See the audit for the separate half-count screen and complete participant-level counts.
+
+That 4/50 count refers to the historical 1–8 / 9–16 / 17–23 / 24–30 allocation.
+Use the symmetric allocation and 7/50 result above for the next feasibility decoder run.
 
 Steps 1–3 form the completed initial milestone. The decoding stage proceeds only where independent early/late
 calibration and evaluation sets have adequate class support. This document defines the analysis sequence; completed metadata checks are reported separately in the step 1 audit.
@@ -121,6 +134,22 @@ needed, must follow a fixed support rule rather than maximize accuracy.
 
 ### Independent calibration and evaluation
 
+The agreed symmetric allocation uses original positions within each 30-trial block:
+
+| Period | Calibration / training | Independent evaluation / testing |
+| --- | --- | --- |
+| Early: 1–15 | 1–8 (8 original trials) | 9–15 (7 original trials) |
+| Late: 16–30 | 16–23 (8 original trials) | 24–30 (7 original trials) |
+
+Apply these boundaries before QC and retain gaps after exclusions. Current eligibility uses EEG-only
+flags, without requiring sensation reports. The metadata-only feasibility run verifies each amplitude
+in all four phases. Seven blocks permit two matched training observations per class in both periods;
+six permit one matched test observation per class and one permits two. Final selections are frozen
+in the decoder output's `trial_selections.csv`; all seven blocks use two training and one test
+observation per amplitude per period. The fixed 54-feature voltage representation subtracts the
+per-electrode trial baseline and uses calibration-only scaling. The current-monitor timing
+investigation is deferred.
+
 Reserve disjoint early calibration, early evaluation, late calibration and late evaluation sets.
 The early evaluation set must never be used to fit the early decoder. Match class composition and
 training-set sizes across early/late calibration; use equal class-balanced evaluation support where feasible.
@@ -206,7 +235,8 @@ Genuine adaptation is itself a possible biological finding, not automatically an
 
 After the chronology/support audit, freeze the splits, primary summaries and inferential family before
 outcome testing. If decoder support is inadequate, complete the descriptive response analysis and clearly
-mark decoding as unsupported or inconclusive. Steps 1–3 are complete; temporal decoding and model-weight comparisons remain pending.
+mark decoding as unsupported or inconclusive. Steps 1–3 and seven-block temporal-decoder feasibility
+are complete. No formal decoding significance test or model-weight comparison has been performed.
 
 ## Sources and related work
 
@@ -223,4 +253,4 @@ mark decoding as unsupported or inconclusive. Steps 1–3 are complete; temporal
 - [RC-009: regional hand-map proposal](RC009_REGIONAL_PERCEPT_PROPOSAL.md) supplies an optional later perceptual
   companion analysis. Neither experiment assumes marked-area measurements are exact physical skin areas.
 
-RC-010 / E024 is registered as in progress. [Implementation and run guide](../experiments/response_characterization/e024_temporal_response_stability/README.md). Chronology, measurement extraction and response-trend analysis are implemented. Temporal decoders have not been fitted.
+RC-010 / E024 is registered as in progress. [Implementation and run guide](../experiments/response_characterization/e024_temporal_response_stability/README.md). Chronology, measurement extraction, response-trend analysis and seven-block temporal-decoder feasibility are implemented. Weight/pattern comparisons remain deferred.

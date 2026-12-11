@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-04",
+  "updated": "2026-12-11",
   "id_policy": "Each category has its own stable three-digit sequence. The project-wide E-number is the reference used in existing packages and reports. Preserve assigned numbers and include planned experiments when allocating the next number.",
   "category_prefixes": {
     "waveform_decoding": "WD",
@@ -659,12 +659,15 @@
       "status": "In progress",
       "package": "experiments/response_characterization/e024_temporal_response_stability",
       "reserved_package": "experiments/response_characterization/e024_temporal_response_stability",
-      "last_completed_run": null,
-      "findings": "Docs/RC010_RESPONSE_TRENDS.md",
+      "last_completed_run": "2026-12-11",
+      "findings": "Docs/RC010_TEMPORAL_DECODING_RESULTS.md",
+      "response_findings": "Docs/RC010_RESPONSE_TRENDS.md",
       "canonical_outputs": [
         "output/rc010_step1_chronology_20261204",
         "output/rc010_measurements_20261204",
-        "output/rc010_response_trends_20261204"
+        "output/rc010_response_trends_20261204",
+        "output/rc010_temporal_feasibility_20261211",
+        "output/rc010_temporal_decoding_20261211"
       ],
       "legacy_package": null,
       "proposal": "Docs/RC010_TEMPORAL_RESPONSE_STABILITY_PLAN.md",
@@ -687,10 +690,15 @@
           "Pre-stimulus and channel-quality controls",
           "Preserve actual intervals, interruptions and preceding stimulation history"
         ],
-        "feasibility": "About ten repeats per tier limits independent early/late support; flag unsupported cells and retain direct trend analysis if decoding is uninformative",
+        "feasibility": "Symmetric original-position split: early train 1-8, early test 9-15, late train 16-23, late test 24-30. Seven of 50 blocks across five participants support 2 train / 1 test per amplitude in both periods; one supports 2 / 2. All 43 failures already fail before EEG QC. Decoder run uses the common minimum: six training and three test observations per phase.",
+        "feasibility_report": "Docs/RC010_TEMPORAL_DECODER_FEASIBILITY.md",
+        "feasibility_publication": "Docs/Reports/RC-010-feasibility/index.html",
+        "decoder_specification": "Docs/RC010_TEMPORAL_DECODING_SPECIFICATION.md",
+        "decoder_features": "54 baseline-subtracted mean voltages from six ROI electrodes and nine 50-ms bins, separate pre/post models; training-only StandardScaler then shrinkage LDA with equal priors; no feature selection or tuning",
+        "decoder_resampling": "100 frozen balanced trial selections, seed 20261211; same IDs for pre/post. P10-P90 ranges describe selection sensitivity, not independent uncertainty or significance.",
         "interpretation": "Temporal instability is not by itself proof of adaptation, an artifact or a confound; waveform/block-time identifiability remains limited",
         "companion": "RC-009 regional maps can supply an optional behavioral temporal outcome",
-        "stage": "Steps 1\u20133 complete. No corrected primary cohort EEG trend; secondary Electric-score decline. Baseline sensitivity and collinearity documented. Temporal decoding and weight comparison remain pending.",
+        "stage": "Steps 1\u20133 and seven-block temporal-decoder feasibility complete. Participant-weighted post BA: early-early 39.0%, early-late 41.9%, late-early 43.5%, late-late 30.1%; pre 33.6%, 24.9%, 28.0%, 37.2%. Descriptive only; no formal decoder significance test. Weight/pattern comparison and current-monitor timing investigation deferred.",
         "weight_comparison": "Early/late class-contrast weights in common original sensor/time coordinates, accounting for scaling/PCA and calibration-resampling instability; compare measured response patterns, without equating weights to neural sources"
       },
       "completed_stages": [
@@ -711,9 +719,16 @@
           "date": "2026-12-04",
           "scope": "Amplitude/baseline-adjusted repetition trends, pre/post comparison, participant-level max-t inference, ratings and timing/history/baseline sensitivities",
           "report": "Docs/RC010_RESPONSE_TRENDS.md"
+        },
+        {
+          "step": 4,
+          "date": "2026-12-11",
+          "scope": "Temporal amplitude-decoder feasibility on seven supported blocks/five participants; fixed 54-feature shrinkage LDA, 100 frozen balanced selections, matched pre/post and independent early/late evaluation; descriptive scores and class confusion, no formal significance tests",
+          "report": "Docs/RC010_TEMPORAL_DECODING_RESULTS.md"
         }
       ],
-      "publication": "Docs/Reports/RC-010-responses/index.html"
+      "publication": "Docs/Reports/RC-010-decoding/index.html",
+      "response_publication": "Docs/Reports/RC-010-responses/index.html"
     }
   ]
 }

@@ -1,0 +1,52 @@
+<!-- EXPLORER START -->
+<section id="decoder-explorer"><h2>Individual participant and waveform decoders</h2>
+<div class="controls"><label>Participant<select id="subject"></select></label><label>Waveform<select id="waveform"></select></label>
+<label>EEG period<select id="period"><option value="post">Post-stimulation</option><option value="pre">Pre-stimulation</option></select></label></div>
+<h3>Balanced accuracy: train × test period</h3><div id="matrix" class="scroll"></div>
+<div class="legend"><span>0%</span><span class="gradient"></span><span>100%</span></div>
+<p class="note">Cells show the mean across 100 balanced trial selections, followed by their 10th–90th percentile range. These ranges describe selection sensitivity, not confidence intervals. The chance reference is 33.3%.</p>
+<details><summary>First frozen trial selection (draw 0)</summary><div id="draw0" class="scroll"></div><p class="note">An individual selection has only three test trials; its balanced accuracy moves in 33.3-point steps. Draw 0 was not chosen for its performance.</p></details>
+<h3>Class recall and confusion</h3><div class="controls"><label>Decoder trained on<select id="train"><option value="early">Early training</option><option value="late">Late training</option></select></label>
+<label>Evaluate on<select id="test"><option value="early">Early testing</option><option value="late">Late testing</option></select></label></div>
+<div id="confusion" class="scroll"></div><p id="support" class="note"></p>
+<p class="note">Rows are the actual amplitude; columns are the predicted amplitude. Each row sums to 100%. Diagonal percentages are class recall. Colors use the same fixed 0–100% scale above. Counts in parentheses are prediction appearances across repeated selections, not independent trials.</p>
+</section>
+<!-- EXPLORER END -->
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RC-010 · Temporal amplitude decoding</title><style>
+body{font:16px/1.6 system-ui,sans-serif;color:#172b3a;background:#f2f5f7;margin:0}main{max-width:1150px;margin:auto;padding:30px 22px}
+section,header{background:white;border:1px solid #dae2e7;border-radius:9px;padding:22px;margin-bottom:20px}h1{line-height:1.25}h2{font-size:1.3em}h3{font-size:1.1em}
+table{border-collapse:collapse;font-size:14px;width:100%;margin:14px 0}th,td{padding:10px 12px;text-align:left;border-bottom:1px solid #dce3e7}th{background:#edf3f6}
+.scroll{overflow-x:auto}.controls{display:flex;gap:20px;flex-wrap:wrap;margin:18px 0}.controls label{display:flex;flex-direction:column;font-weight:600}select{font:inherit;padding:6px}
+a{color:#076394}p{max-width:100ch}.note{font-size:14px;color:#4c6271}.cell-note{display:block;font-size:12px}.metric{font-size:20px;font-weight:650}
+.legend{display:flex;gap:10px;align-items:center;font-size:13px}.gradient{display:inline-block;width:210px;height:12px;background:linear-gradient(to right,#c8ddec,#fff,#eaa16d)}
+summary{cursor:pointer;font-weight:600;margin-top:20px}#matrix td,#draw0 td,#confusion td{text-align:center}#matrix td{width:35%}
+</style><main>@@BODY@@</main><script type="application/json" id="data">@@DATA@@</script><script>
+'use strict';const D=JSON.parse(document.getElementById('data').textContent),el=id=>document.getElementById(id);
+const tiers=['Low','Middle','High'],periods=['early','late'],esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const heat=v=>{const a=v<.5?[200,221,236]:[255,255,255],b=v<.5?[255,255,255]:[234,161,109],t=v<.5?2*v:2*(v-.5);return 'rgb('+a.map((x,i)=>Math.round(x+(b[i]-x)*t)).join(',')+')';};
+[...new Set(D.blocks.map(b=>b.subject))].sort((a,b)=>a-b).forEach(s=>el('subject').add(new Option('Participant '+s,s)));
+function waves(){const previous=el('waveform').value;el('waveform').replaceChildren();const bs=D.blocks.filter(b=>b.subject===+el('subject').value);
+  [...new Set(bs.map(b=>b.block_id))].forEach(id=>el('waveform').add(new Option(bs.find(b=>b.block_id===id).waveform,id)));
+  if([...el('waveform').options].some(o=>o.value===previous))el('waveform').value=previous;draw();}
+function draw(){const id=el('waveform').value,p=el('period').value,bs=D.blocks.filter(b=>b.block_id===id&&b.period===p),d0=D.draw0.filter(b=>b.block_id===id&&b.period===p);
+  for(const [name,rows,first] of [['matrix',bs,false],['draw0',d0,true]]){
+    let s='<table><thead><tr><th>Training period</th><th>Early test: trials 9–15</th><th>Late test: trials 24–30</th></tr></thead><tbody>';
+    for(const tr of periods){s+='<tr><th>'+tr[0].toUpperCase()+tr.slice(1)+' training</th>';
+      for(const te of periods){const r=rows.find(b=>b.train_period===tr&&b.test_period===te),v=first?r.balanced_accuracy:r.mean;
+        s+='<td style="background:'+heat(v)+'"><span class="metric">'+(100*v).toFixed(1)+'%</span>'+(first?'':'<span class="cell-note">Selection P10–P90: '+(100*r.p10).toFixed(1)+'–'+(100*r.p90).toFixed(1)+'%</span>')+'</td>';}
+      s+='</tr>';}
+    el(name).innerHTML=s+'</tbody></table>';}
+  confusion();participants();}
+function confusion(){const r=D.confusion.find(b=>b.block_id===el('waveform').value&&b.period===el('period').value&&b.train_period===el('train').value&&b.test_period===el('test').value);
+  let s='<table><thead><tr><th>Actual ↓ / predicted →</th>'+tiers.map(t=>'<th>'+t+'</th>').join('')+'</tr></thead><tbody>';
+  r.counts.forEach((row,i)=>{const total=row.reduce((a,b)=>a+b,0);s+='<tr><th>'+tiers[i]+'</th>'+row.map(n=>'<td style="background:'+heat(n/total)+'"><strong>'+(100*n/total).toFixed(1)+'%</strong><span class="cell-note">('+n+'/'+total+')</span></td>').join('')+'</tr>';});
+  el('confusion').innerHTML=s+'</tbody></table>';
+  el('support').textContent=r.unique_test_trials+' unique test trials appear in '+r.appearances+' predictions across '+D.repeats+' selections. Each selection tests one observation of each amplitude.';}
+function participants(){const p=el('period').value,ps=[...new Set(D.participants.map(b=>b.subject))].sort((a,b)=>a-b);
+  let s='<table><thead><tr><th>Participant · '+(p==='post'?'post EEG':'pre EEG')+'</th><th>Early→early</th><th>Early→late</th><th>Late→early</th><th>Late→late</th></tr></thead><tbody>';
+  ps.forEach(subject=>{s+='<tr><th>'+subject+'</th>';periods.forEach(tr=>periods.forEach(te=>{const r=D.participants.find(b=>b.subject===subject&&b.period===p&&b.train_period===tr&&b.test_period===te);s+='<td>'+(100*r.balanced_accuracy).toFixed(1)+'%</td>';}));s+='</tr>';});
+  el('participant-table').innerHTML=s+'</tbody></table>';}
+el('subject').addEventListener('change',waves);el('waveform').addEventListener('change',draw);el('period').addEventListener('change',draw);
+el('train').addEventListener('change',confusion);el('test').addEventListener('change',confusion);waves();
+</script></html>

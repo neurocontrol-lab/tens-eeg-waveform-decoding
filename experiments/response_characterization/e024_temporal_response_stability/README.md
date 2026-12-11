@@ -1,6 +1,6 @@
 # RC-010. Task 3 response stability and temporal generalization
 
-**In progress. Steps 1–3 completed 4 December 2026.** Reference: E024.
+**In progress. Steps 1–3 completed 4 December 2026; step 4 decoder feasibility completed 11 December 2026.** Reference: E024.
 [Research plan](../../../Docs/RC010_TEMPORAL_RESPONSE_STABILITY_PLAN.md) ·
 [Step 1 methods/results](../../../Docs/RC010_STEP1_CHRONOLOGY_AUDIT.md) ·
 [Audit report](../../../Docs/Reports/RC-010/index.html)
@@ -9,10 +9,69 @@
 [Response findings](../../../Docs/RC010_RESPONSE_TRENDS.md) ·
 [Interactive response report](../../../Docs/Reports/RC-010-responses/index.html)
 
+## Symmetric temporal-decoder feasibility
+
+Completed 11 December 2026: [methods/results](../../../Docs/RC010_TEMPORAL_DECODER_FEASIBILITY.md) ·
+[Interactive support report](../../../Docs/Reports/RC-010-feasibility/index.html).
+
+```powershell
+& ./.venv/Scripts/python.exe -m experiments.response_characterization.e024_temporal_response_stability.feasibility
+```
+
+Reuses the hash-verified step-1 manifest without loading EEG features or fitting classifiers.
+The agreed boundaries are early train 1–8, early test 9–15, late train 16–23, late test 24–30;
+original positions and QC failures remain in history. Local output defaults to
+`output/rc010_temporal_feasibility_20261211`; `--audit`, `--output` and `--docs` override paths.
+All 50 reviewed blocks are counted. Seven blocks across five participants pass the minimum
+two-training/one-test-per-amplitude rule in both periods; one passes two-training/two-test.
+The same blocks pass before EEG QC: 43 fail because the original amplitude sequence does not
+meet the phase quotas. Each eligible decoder can use only six matched training observations.
+The saved split manifest, phase counts, per-block deficits and hashes make this result reproducible.
+The self-contained support report groups status/participant/waveform selectors, trial-versus-current
+plots and phase × amplitude counts in one section. It retains EEG exclusions, highlights exact
+shortages and distinguishes trial EEG validity from whole-block decoder eligibility.
+This support audit is preserved independently of the decoder run below. The current-monitor timing investigation is deferred.
+
+## Temporal amplitude decoding (step 4 feasibility)
+
+[Frozen specification](../../../Docs/RC010_TEMPORAL_DECODING_SPECIFICATION.md) ·
+[Decoder results](../../../Docs/RC010_TEMPORAL_DECODING_RESULTS.md) ·
+[Interactive decoder report](../../../Docs/Reports/RC-010-decoding/index.html).
+
+```powershell
+& ./.venv/Scripts/python.exe -m experiments.response_characterization.e024_temporal_response_stability.decoding --stage plan
+& ./.venv/Scripts/python.exe -m experiments.response_characterization.e024_temporal_response_stability.decoding --stage fit
+& ./.venv/Scripts/python.exe -m experiments.response_characterization.e024_temporal_response_stability.decoding --stage report
+```
+
+Defaults: audited `output/rc010_temporal_feasibility_20261211`, measurement archive
+`output/rc010_measurements_20261204`, output `output/rc010_temporal_decoding_20261211`.
+The plan stage freezes 100 selections (seed 20261211) before fitting; changed frozen settings or
+code require a fresh output directory. Each block and period uses two trials per amplitude for
+training and one for testing. Pre/post use identical selections and four disjoint chronological
+phases. Both early/late models predict the same independent early/late test sets in each draw.
+
+Features are 54 fixed baseline-subtracted mean voltages (six ROI electrodes × nine 50-ms bins).
+Training-only standardization precedes `LinearDiscriminantAnalysis(solver='lsqr', shrinkage='auto')`
+with equal priors. No tuning, feature selection, PCA, trial recovery or extra filtering is used.
+The fit verifies input hashes, physical trial IDs, QC, class counts and train/test separation.
+
+Participant-weighted mean post BA: early→early 39.0%, early→late 41.9%, late→early 43.5%,
+late→late 30.1%. Pre values are 33.6%, 24.9%, 28.0%, 37.2%, respectively. The averaged post
+scores do not show transfer loss followed by late-calibration recovery. These are descriptive
+feasibility results, not formal above-chance findings. The 100 selections reuse trials and their
+P10–P90 ranges are not confidence intervals. Report data include seven blocks/five participants,
+all class recalls and confusion matrices, first-draw scores and selection sensitivity.
+
+Local outputs: frozen protocol/selections, all `predictions.csv`, `scores.csv`, fit diagnostics,
+block/participant/cohort summaries, paired temporal and pre/post differences, and source/output
+hashes. The HTML embeds compact scores and confusion counts; no EEG features or trial IDs.
+Weight/pattern comparison and current-monitor timing checks remain deferred.
+
 ## Implemented scope
 
 Chronology, trigger/timestamp integrity, metadata-only early/late class support, verified voltage/rating
-measurements and within-block response trends. Temporal decoder fitting and weight comparisons remain pending.
+measurements, within-block response trends and seven-block temporal-decoder feasibility. Weight comparisons remain pending.
 
 ## Response measurements and trends (steps 2–3)
 
@@ -138,8 +197,9 @@ observations or demonstrates useful decoding. Fifty reviewed blocks form the den
 isolated unmatched run remains visible but cannot support a decoder.
 
 For EEG eligibility, 35/50 blocks pass the minimal 2/1 half-count screen, but only 4/50 pass
-the ordered-phase screen. At 3/2, these counts are 2/50 and 0/50. Direct response-trend analysis
-remains the primary next step; do not force unsupported temporal decoders.
+the historical ordered-phase screen. At 3/2, these counts are 2/50 and 0/50. The symmetric
+allocation above supersedes this historical candidate split for decoder feasibility.
+Direct response-trend analysis is complete; do not force unsupported temporal decoders.
 
 ## Local outputs and shareable report
 
